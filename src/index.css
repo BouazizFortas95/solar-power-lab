@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@font-face { font-family: 'Fustat Variable'; font-weight: 200 800; font-display: swap; src: url('../node_modules/@fontsource-variable/fustat/files/fustat-latin-wght-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Fustat Variable'; font-weight: 200 800; font-display: swap; src: url('../node_modules/@fontsource-variable/fustat/files/fustat-arabic-wght-normal.woff2') format('woff2-variations'); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@theme {
+  --font-sans: 'Fustat Variable', 'Segoe UI', system-ui, sans-serif;
+  /* Marigold is what the panels give, violet what the devices take, green what the battery holds: in the picture, in the chart and in the text. */
+  --color-sun: #f0a000; --color-warm: #fff1cc; --color-use: #5a48c8; --color-store: #0b8f74;
+  --color-ink: #1b1f4b; --color-mute: #555b86; --color-line: #d3daec; --color-wash: #eaf0fa; --color-air: #e3eef9; --color-card: #ffffff;
+  --color-ok: #0a765f; --color-bad: #b3261e;
+}
+/* In the base layer, so that classes on an element win over these rules. */
+@layer base {
+html, body, #root { height: 100%; overscroll-behavior: none; }
+body { margin: 0; background: var(--color-air); color: var(--color-ink); font-family: var(--font-sans); font-size: 15.5px; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { text-wrap: balance; font-weight: 700; }
+button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: 0.4; }
+:focus-visible { outline: 3px solid var(--color-use); outline-offset: 2px; }
+/* Headings and dialogs only receive focus from code, so they need no ring. */
+[tabindex='-1']:focus-visible { outline: none; }
+* { scrollbar-width: thin; scrollbar-color: #aab4d4 transparent; }
+input[type='range'] { accent-color: var(--color-use); }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-ink/20 bg-card px-4 py-1 text-[15px] font-semibold text-ink transition-colors hover:border-ink; }
+  .btn-main { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-ink px-4.5 py-1 text-[15px] font-semibold text-white transition-colors hover:bg-[#30367a]; }
+  .btn-small { @apply inline-flex min-h-8.5 shrink-0 items-center justify-center gap-1.5 rounded-lg border-2 border-ink/20 bg-card px-3 text-sm leading-tight font-semibold text-ink transition-colors hover:border-ink; }
+  .btn-sky { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border-2 border-white/50 px-4 py-1 text-[15px] font-semibold text-white transition-colors hover:border-white; }
+  .icon-btn { @apply grid size-10 shrink-0 place-items-center rounded-xl transition-colors hover:bg-wash; }
+  .on-sun .icon-btn { @apply hover:bg-ink/12; } .on-sky .icon-btn { @apply text-white hover:bg-white/20; }
+  .day-btn { @apply grid size-10 shrink-0 place-items-center rounded-xl text-ink transition-colors hover:bg-wash aria-pressed:bg-use aria-pressed:text-white; }
+  .chip { @apply inline-flex min-h-9.5 items-center justify-center gap-1.5 rounded-lg border-2 border-line bg-card px-3 text-sm leading-tight font-semibold transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white; }
+  .slot { @apply inline-block min-h-9.5 max-w-full rounded-lg border-2 border-line bg-white px-2.5 text-sm font-semibold text-ink hover:border-ink; }
+  select.slot { text-overflow: ellipsis; appearance: none; padding-inline-end: 26px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23555b86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center / 11px; }
+  [dir='rtl'] select.slot { background-position: left 9px center; }
+}
+.tag { display: inline-block; white-space: nowrap; border-radius: 8px; background: rgb(255 255 255 / 0.97); color: var(--color-ink); padding: 0 9px; font: 600 13px/1.9 var(--font-sans); box-shadow: 0 1px 5px rgb(27 31 75 / 0.4); }
+.tag-at { position: absolute; left: 0; top: 0; will-change: transform; }
+.tag[data-want='true'] { background: var(--color-sun); }
+.tag[data-on='true'] { background: var(--color-use); color: #fff; }
+.num { position: absolute; left: 0; top: 0; border-radius: 6px; background: rgb(27 31 75 / 0.88); color: #fff; padding: 0 6px; font: 650 12.5px/20px var(--font-sans); white-space: nowrap; will-change: transform; }
+@media (max-width: 859px) { .num { padding: 0 4px; font-size: 11px; line-height: 16px; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.rise { animation: rise 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+/* The start page is the chart of a day: each way to play is one of its bars. */
+.bars { display: grid; gap: 6px; }
+.bar { width: calc(68% + var(--k) * 32%); border-radius: 0 14px 14px 0; background: var(--color-sun); text-align: start; transition: background-color 0.15s; }
+[dir='rtl'] .bar { border-radius: 14px 0 0 14px; }
+.bar:hover { background: #ffb826; }
+@media (min-width: 1024px) { .bars { direction: ltr; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 0 10px; } .bar, [dir='rtl'] .bar { width: auto; height: calc(148px + var(--k) * 17dvh); border-radius: 14px 14px 0 0; } }
+/* The missions run through one day, from sunrise into the night. */
+.dawn { background: linear-gradient(#ffb978, #ffe0a8 7%, #9bd0f5 22%, #5aa7e8 48%, #7f9fe0 68%, #f59a62 80%, #5b4a9c 89%, #1b1f4b); }
+.game { display: grid; height: 100dvh; grid-template: auto minmax(0, 1fr) auto minmax(0, 34dvh) / minmax(0, 1fr); grid-template-areas: 'top' 'view' 'day' 'panel'; }
+@media (min-width: 860px) { .game { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 384px; grid-template-areas: 'top top' 'view panel' 'day panel'; } }
