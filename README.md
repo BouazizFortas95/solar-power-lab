@@ -23,6 +23,7 @@ Everything in this game runs on the low voltage of a battery and a few small pan
 
 | Mode | Content |
 | --- | --- |
+| Learning ladder | 6 levels for a class, from tilting one panel to the exam |
 | Missions | 10 guided lessons: a pump that runs on sunlight, tilt and direction, light after sunset, fuses, counting watt-hours, shade, long cables, getting the last watt out of a panel, three grey days, and a cabin of your own |
 | Repairs | 10 plants with something wrong: swapped cables, dust, snow, a fuse that is too small, a cable that is too thin, or a battery that dies too early |
 | Exam | 3 customers, each with a wish list, a target price and a target time, and a grade at the end |
@@ -35,13 +36,35 @@ The chart below the picture shows the whole day: what the panels give, what the 
 
 Everything you can do in the 3D view also works from the panel with the keyboard: placing, moving, connecting and setting parts.
 
+## Learning ladder
+
+![The learning ladder with level 3 open](docs/screenshots/ladder.jpg)
+
+Six levels lead through the same missions, repairs and exams that the main menu offers. Nothing is locked, and a result counts in both places.
+
+| Level | Name | Content |
+| --- | --- | --- |
+| 0 | A first look | Four small tasks: set a panel for winter, set it for summer, sort parts into those that give, store and use energy, and say what keeps the lamp on after sunset |
+| 1 | Sun and pump | One panel, two cables and a water pump, then the right angle for a winter day |
+| 2 | Light at night | Battery, controller and fuse, and three simple repairs |
+| 3 | Counting energy | Watts times hours, the shadow of a tree, and one repair |
+| 4 | Less is lost | Long cables, the best voltage of a panel (MPPT), and three repairs |
+| 5 | The whole game | Two missions with bad weather, the hardest repairs, the three exams and the free lab, with all parts and settings |
+
+- Every level can be opened directly, also with a link: add `?tier=3` to the address. The button "Copy the link to this level" does it for you.
+- In levels 0 to 4 neither time nor mistakes are counted.
+- "What now?" first says what to do. Only the second press makes a move, and only one, and that costs a star. For a slider the hint names the direction, not the number.
+- After each mission there is one question. Every answer gets a reply, and the next task opens after the right one. The tests work out the right answers with the same simulation, on the finished plant of the mission.
+- New parts and ideas are introduced once, with what they do, where they go and the usual mistake. The clock waits while the player reads.
+- The panel shows only the parts and settings that the level needs. "Show all parts and settings" lifts this.
+
 ## Run
 
     npm install
     npm run dev        # development server
     npm run build      # production files in dist/
     npm run preview    # serve the production build
-    npm test           # sun, panel, battery, cable, mission, repair, exam and translation tests
+    npm test           # sun, panel, battery, cable, mission, repair, exam, ladder, question, save and translation tests
 
 The production build must be opened through a web server, not as a local file.
 
@@ -79,9 +102,9 @@ The sounds are made by the program and were not checked by ear. The phone layout
 
 | Folder | Purpose |
 | --- | --- |
-| `src/engine` | Pure logic. `parts.ts` (data sheets), `board.ts` (parts, cables, actions), `sun.ts` (sun, clouds, temperature), `site.ts` (where things stand, and their shadows), `panel.ts` (curve of a panel), `net.ts` (voltages in a network), `sim.ts` (runs a plant), `saver.ts` (what the energy saver switches off first), `goals.ts` (mission steps and tests), `content.ts` (missions, faults, exams), `score.ts` |
+| `src/engine` | Pure logic. `parts.ts` (data sheets), `board.ts` (parts, cables, actions), `sun.ts` (sun, clouds, temperature), `site.ts` (where things stand, and their shadows), `panel.ts` (curve of a panel), `net.ts` (voltages in a network), `sim.ts` (runs a plant), `saver.ts` (what the energy saver switches off first), `goals.ts` (mission steps and tests), `content.ts` (missions, faults, exams), `clue.ts` (the next small step), `tiers.ts` (the learning ladder: what each level offers, asks and explains), `path.ts` (a day of sun for one panel), `score.ts` |
 | `src/scene` | 3D landscape, cabin, parts, cables, camera |
-| `src/ui` | Menus, parts panel, chart of the day, energy table, academy |
+| `src/ui` | Menus, parts panel, chart of the day, energy table, academy, learning ladder |
 | `src/i18n` | All text, `en.ts` and `ar.ts` |
 | `src/store` | Game state, saved in the browser |
 | `src/audio` | Synthesised sounds |

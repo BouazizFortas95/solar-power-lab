@@ -9,7 +9,7 @@ import { Home, List } from './ui/Menus';
 // Labels on the parts are drawn with this font, so the 3D code waits for it.
 const font = document.fonts.load('600 24px "Fustat Variable"').catch(() => undefined);
 const Game = lazy(() => font.then(() => import('./ui/Game')));
-const Academy = lazy(() => import('./ui/Academy'));
+const Academy = lazy(() => import('./ui/Academy')), Tiers = lazy(() => import('./ui/Tiers')), Look = lazy(() => import('./ui/Tiers').then((m) => ({ default: m.Look })));
 const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
 function Loading() { const T = useT(); return <div role="status" className="grid min-h-dvh place-content-center justify-items-center gap-4 text-mute"><span className="size-8 animate-spin rounded-full border-4 border-line border-t-sun" />{T.ui.loading}</div>; }
@@ -27,7 +27,7 @@ function App() {
   // Screens share one page, so without this a new one would open as far down as the last one was scrolled.
   useLayoutEffect(() => { scrollTo(0, 0); }, [screen]);
   if (!gl) return <Crash text={T.ui.webgl} />;
-  return <Guard fallback={<Crash text={T.ui.crash} />}><Suspense fallback={<Loading />}>{screen === 'home' && <Home />}{screen === 'list' && <List />}{screen === 'game' && <Game />}{screen === 'academy' && <Academy />}</Suspense></Guard>;
+  return <Guard fallback={<Crash text={T.ui.crash} />}><Suspense fallback={<Loading />}>{screen === 'home' && <Home />}{screen === 'list' && <List />}{screen === 'game' && <Game />}{screen === 'academy' && <Academy />}{screen === 'tiers' && <Tiers />}{screen === 'look' && <Look />}</Suspense></Guard>;
 }
 // Hot reload runs this file again, so the root is kept on the element.
 const el = document.getElementById('root') as HTMLElement & { root?: Root };

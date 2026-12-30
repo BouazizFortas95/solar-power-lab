@@ -5,6 +5,8 @@ import { report } from '../engine/goals';
 import { DAY } from '../engine/sun';
 import { hourText } from '../i18n';
 import { sfx } from '../audio/audio';
+import { passed, TIERS } from '../engine/tiers';
+import { Ladder } from './Ladder';
 import { Icon, LangSwitch, Modal, SoundSwitch, Stars, useT } from './common';
 
 const Scene = lazy(() => document.fonts.load('600 24px "Fustat Variable"').catch(() => undefined).then(() => import('../scene/Scene')));
@@ -21,13 +23,14 @@ function Bars({ power }: { power: number[] }) {
     <span className="flex w-full items-baseline justify-between gap-2"><span className="text-xl leading-tight font-bold lg:text-[1.55rem]">{name}</span>{note && <span className="font-semibold" dir="ltr">{note}</span>}</span><span className="text-[15px] leading-snug">{text}</span><span className="mt-auto hidden text-sm font-semibold lg:block" dir="ltr" aria-hidden>{HOURS[i]}:00</span></button>)}</div></nav>;
 }
 export function Home() {
-  const T = useT(), { best, reset, ready } = useGame(), [ask, setAsk] = useState(false), [board] = useState(() => ({ ...EXAMPLES.cabin(), days: ['sunny' as const, 'mixed' as const] })), power = useMemo(() => { const l = report(board, 1).days[0].line.best; return HOURS.map((h) => l[h * 12]); }, [board]);
-  return <main className="relative grid min-h-dvh grid-rows-[54dvh_auto] bg-air lg:h-dvh lg:grid-rows-[1fr_auto] lg:overflow-hidden">
+  const T = useT(), { best, look, reset, ready, set, go } = useGame(), [ask, setAsk] = useState(false), [board] = useState(() => ({ ...EXAMPLES.cabin(), days: ['sunny' as const, 'mixed' as const] })), power = useMemo(() => { const l = report(board, 1).days[0].line.best; return HOURS.map((h) => l[h * 12]); }, [board]);
+  return <main className="relative grid min-h-dvh grid-rows-[50dvh_auto_auto] bg-air lg:h-dvh lg:grid-rows-[1fr_auto] lg:overflow-hidden">
     <div className="relative min-h-0 lg:absolute lg:inset-0" aria-hidden dir="ltr"><Suspense fallback={null}><div className="absolute inset-0"><Scene board={board} demo /></div></Suspense>{!ready && <span className="absolute inset-0 m-auto size-8 animate-spin rounded-full border-4 border-ink/20 border-t-sun" />}</div>
-    <header className="on-sky absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-x-8 gap-y-2 bg-linear-to-b from-ink/85 via-ink/55 to-transparent px-5 pt-4 pb-14 text-white lg:px-10 lg:pt-7">
+    <header data-head className="on-sky absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-x-8 gap-y-2 bg-linear-to-b from-ink/85 via-ink/55 to-transparent px-5 pt-4 pb-14 text-white lg:px-10 lg:pt-7">
       <div className="max-w-2xl"><h1 className="text-[2.1rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-6xl rtl:leading-[1.3] rtl:tracking-normal">{T.ui.title}</h1><p className="mt-2 max-w-[46ch] text-[15px] leading-relaxed lg:text-lg lg:leading-relaxed">{T.ui.subtitle}</p></div>
-      <div className="flex items-center gap-2"><LangSwitch sky /><SoundSwitch />{Object.keys(best).length > 0 && <button className="ms-2 text-sm underline underline-offset-4" onClick={() => setAsk(true)}>{T.ui.reset}</button>}</div>
+      <div className="flex items-center gap-2"><LangSwitch sky /><SoundSwitch />{(Object.keys(best).length > 0 || look.length > 0) && <button className="ms-2 text-sm underline underline-offset-4" onClick={() => setAsk(true)}>{T.ui.reset}</button>}</div>
     </header>
+    <section className="relative z-10 mx-3 -mt-4 lg:absolute lg:end-10 lg:top-24 lg:m-0 lg:w-[31rem]"><Ladder at={TIERS.find((t) => !passed(t, best, look)) ?? 5} onPick={(tier) => { set({ tier }); go('tiers'); }}><div className="px-1 pt-0.5 pb-1.5"><h2 className="text-lg leading-tight">{T.ui.levels}</h2><p className="text-sm leading-snug text-white/85">{T.ui.levelsText}</p></div></Ladder></section>
     <div className="relative max-lg:py-3 lg:row-start-2"><Bars power={power} /></div>
     {ask && <Modal title={T.ui.reset} onClose={() => setAsk(false)}><p className="leading-relaxed text-mute">{T.ui.resetAsk}</p><div className="mt-5 flex justify-end gap-2"><button className="btn" onClick={() => setAsk(false)}>{T.ui.cancel}</button><button className="btn-main" onClick={() => { reset(); setAsk(false); }}>{T.ui.eraseAll}</button></div></Modal>}
   </main>;

@@ -1,3 +1,4 @@
+import { NIGHTFALL } from '../engine/content';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
@@ -53,16 +54,16 @@ function regionOf(s: Session | null, view: View, board: Board): Region {
   return m && used.length ? join(used) : ALL;
 }
 /** Pixels above and below the scene that the task card and the controls cover. The card is as tall as its text, so it is measured. */
-const covered = (demo: boolean, tall: number): [number, number] => { if (demo) return [document.documentElement.dir === 'rtl' ? 150 : tall * 0.1, document.querySelector<HTMLElement>('[data-bars]')?.offsetHeight ?? tall * 0.4]; const card = document.querySelector<HTMLElement>('[data-task]')?.offsetHeight ?? 0; return [Math.min(tall * 0.46, card ? card + 34 : 34), 16]; };
+const covered = (demo: boolean, tall: number): [number, number] => { if (demo) { const bars = document.querySelector<HTMLElement>('[data-bars]'); if (!bars) return [0, 0]; const foot = tall - bars.getBoundingClientRect().top - scrollY; return foot > 0 ? [document.documentElement.dir === 'rtl' ? 150 : tall * 0.1, foot] : [document.querySelector<HTMLElement>('[data-head]')!.offsetHeight - 66, 22]; } const card = document.querySelector<HTMLElement>('[data-task]')?.offsetHeight ?? 0; return [Math.min(tall * 0.46, card ? card + 34 : 34), 16]; };
 function Rig({ demo, board }: { demo: boolean; board: Board }) {
-  const ref = useRef<CameraControls>(null), view = useGame((s) => s.view), look = useGame((s) => s.look), zoom = useGame((s) => s.zoom), size = useThree((s) => s.size), step = useGame((s) => `${demo && s.lang}${s.s?.ref}${s.s?.mode}${s.s?.step}${s.hintsShown}${!!s.s?.failed}`), last = useRef(zoom), shown = useRef(-1), now = useRef(board); now.current = board;
+  const ref = useRef<CameraControls>(null), view = useGame((s) => s.view), face = useGame((s) => s.face), zoom = useGame((s) => s.zoom), size = useThree((s) => s.size), step = useGame((s) => `${demo && s.lang}${s.s?.ref}${s.s?.mode}${s.s?.step}${s.hintsShown}${!!s.s?.failed}`), last = useRef(zoom), shown = useRef(-1), now = useRef(board); now.current = board;
   useEffect(() => {
-    const c = ref.current; if (!c) return; const { width: W, height: H } = size, [top, foot] = covered(demo, H), hi = 1 - (2 * top) / H, lo = -1 + (2 * foot) / H, half = Math.tan((FOV * Math.PI) / 360), tilt = demo ? 0.13 : view === 'cabin' ? 0.16 : 0.2, glide = shown.current === look && !demo && !calm; shown.current = look;
+    const c = ref.current; if (!c) return; const { width: W, height: H } = size, [top, foot] = covered(demo, H), hi = 1 - (2 * top) / H, lo = -1 + (2 * foot) / H, half = Math.tan((FOV * Math.PI) / 360), tilt = demo ? 0.13 : view === 'cabin' ? 0.16 : 0.2, glide = shown.current === face && !demo && !calm; shown.current = face;
     const [a, b] = regionOf(demo ? null : useGame.getState().s, view, now.current), mid = [0, 1, 2].map((k) => (a[k] + b[k]) / 2) as V3, st = Math.sin(tilt), ct = Math.cos(tilt), pts: V3[] = []; for (const x of [a[0], b[0]]) for (const y of [a[1], b[1]]) for (const z of [a[2], b[2]]) { const p = [x - mid[0], y - mid[1], z - mid[2]]; pts.push([p[0], p[1] * ct - p[2] * st, p[1] * st + p[2] * ct]); }
     // Moves the camera step by step until the region just fills the free part of the picture.
     let D = 30, ox = 0, oy = 0; for (let k = 0; k < 40; k++) { const n = pts.map((p) => [(p[0] - ox) / ((D - p[2]) * half * (W / H)), (p[1] - oy) / ((D - p[2]) * half)]), xs = n.map((q) => q[0]), ys = n.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); ox += ((x0 + x1) / 2) * D * half * (W / H); oy += ((y0 + y1) / 2 - (hi + lo) / 2) * D * half; D = Math.max(6, D * (0.4 + 0.6 * Math.max((x1 - x0) / 1.93, (y1 - y0) / (hi - lo) / 0.98))); }
     const t: V3 = [mid[0] + ox, mid[1] + oy * ct, mid[2] - oy * st]; void c.setLookAt(t[0], t[1] + D * st, t[2] + D * ct, t[0], t[1], t[2], glide); c.setBoundary(new THREE.Box3(new THREE.Vector3(-11, 0, -4), new THREE.Vector3(9, 8, 3)));
-  }, [view, look, size, demo, step]);
+  }, [view, face, size, demo, step]);
   useEffect(() => { const d = zoom - last.current; last.current = zoom; if (d) void ref.current?.dolly(d * ref.current.distance * 0.22, !calm); }, [zoom]);
   return <CameraControls ref={ref} makeDefault minDistance={4} maxDistance={64} minPolarAngle={0.75} maxPolarAngle={1.5} minAzimuthAngle={-0.75} maxAzimuthAngle={0.75} smoothTime={0.3} draggingSmoothTime={0.08} dollyToCursor mouseButtons={demo ? { left: 0, middle: 0, right: 0, wheel: 0 } : { left: 2, middle: 8, right: 1, wheel: 8 }} touches={demo ? { one: 0, two: 0, three: 0 } : { one: 64, two: 1024, three: 0 }} />;
 }
@@ -103,7 +104,7 @@ function Names({ board, hover }: { board: Board; hover: string | null }) {
 
 /** The main menu shows the example cabin through its days. */
 function useDemo(board: Board, on: boolean) {
-  useEffect(() => { if (!on) return; const sim = (live.sim = new Sim(board)); live.over = 0; live.to = null; useGame.setState({ speed: 'play' }); if (calm) sim.run(DAY * 0.45); return () => { if (live.sim === sim) live.sim = null; }; }, [board, on]);
+  useEffect(() => { if (!on) return; const sim = (live.sim = new Sim(board)); live.over = 0; live.to = null; useGame.setState({ speed: 'play' }); if (calm) sim.run((board.start ?? 0) > DAY * 0.45 ? NIGHTFALL : DAY * 0.45); return () => { if (live.sim === sim) live.sim = null; }; }, [board, on]);
 }
 interface Hold { id: string; cx: number; cy: number; moved: boolean }
 interface Ghost { id: string; at: Place }

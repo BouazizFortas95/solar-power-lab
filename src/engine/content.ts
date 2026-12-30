@@ -30,7 +30,7 @@ const at = (n: 'water' | 'harvest' | 'plan' | 'charge' | 'low' | 'loss', v: numb
 /* ---------- missions ---------- */
 export interface Mission extends Course { id: string; par: number; start: () => Board; /** Kinds in the parts box. Empty: none are needed. */ kit: Kind[] }
 const mission = (id: string, par: number, start: () => Board, kit: Kind[], plan: Plan, steps: Goal[], c: Check): Mission => ({ id, par, start, kit, plan, steps, check: c });
-const turned = check('turned', 1, at('water', 3000)), sunny = check('tree', 1, at('harvest', 1100), safe), short = check('pumpway', 1, at('loss', 0.07)), long = check('long', 1, at('loss', 0.045), safe);
+const turned = check('turned', 1, at('water', 3000)), sunny = check('tree', 1, at('harvest', 1100), safe), short = check('pumpway', 1, at('loss', 0.07)), long = check('long', 1, at('loss', 0.045), at('harvest', 1000), safe); // Without panels nothing is lost either, so the harvest counts as well.
 const lampday = check('lampday', 1, at('plan', 1100)), diet = check('diet', 1, at('plan', 750), powered('P', 4)), watts = check('watts', 1, at('harvest', 900));
 const own = check('own', 3, powered('K', 24), powered('L', 5), powered('R', 24), at('low', 0.3), fuse, safe);
 export const MISSIONS: Mission[] = [
@@ -93,4 +93,7 @@ export const EXAMPLES: Record<'cabin' | 'big' | 'pump', () => Board> = {
   big: () => { const b = free(board({ season: 'winter', start: 480, soc: 0.8, days: ['sunny', 'grey', 'snow'] }, [['s', 'large', 'Y3', { tilt: 60 }], ['t', 'large', 'Y4', { tilt: 60 }], ['c', 'mppt', 'C', { prof: 'lithium' }], ['b', 'lithium', 'B1'], ['f', 'fuse', 'F1', { amp: 30 }], K, L, R, P, ['H', 'heater', 'heater', { from: 19, to: 20 }]], `${HEART} ${SUN} ${SUN2} ${feed('KLRPH')}`)); return b; },
   pump: () => free(board({ start: 480 }, [['s', 'small', 'Y3', { tilt: 15 }], W], 's.p-W.p s.n-W.n')),
 };
+/** Tier 0 watches the sun go down here. The clock stops at nightfall, while the lamp is on. */
+export const NIGHTFALL = 1215;
+export const evening = (): Board => ({ ...EXAMPLES.cabin(), start: 990, soc: 0.9, days: ['sunny'] });
 export const ALL: Kind[] = KINDS;
